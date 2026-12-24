@@ -21,6 +21,8 @@
 
   LOGOS: put image files in a folder called "logos" next to this file,
   named as in the AIRLINES table below (e.g. logos/air-new-zealand.png).
+  Private and unlisted aircraft use logos/private.png, and military
+  aircraft without their own logo use logos/military.png.
   Any logo that's missing shows a coloured badge with the airline code instead,
   so the app works before you've added any.
 
@@ -247,6 +249,8 @@ footer a{color:inherit}
 const DEFAULTS = { lat: -43.511941, lon: 172.688451, radiusKm: 4, name: "House without soft-close draws, Christchurch" };
 const REFRESH_SECONDS = 15;
 const LOGO_FOLDER = "logos/";
+const PRIVATE_LOGO = "private.png";   // private and unlisted aircraft
+const MILITARY_LOGO = "military.png"; // military aircraft with no logo of their own
 const AIRPORT = { lat: -43.4894, lon: 172.5322 }; // Christchurch Airport
 
 /* ------------------------------------------------------------------
@@ -472,12 +476,14 @@ function logoFor(p) {
                 (p.military ? "MIL" : (p.callsign.slice(0, 3) || "?"));
   const color = (a && a.color) || (p.military ? "#4E6A2A" : "#7A6A8C");
   const badge = () => { const b = el("div", "badge", label); b.style.background = color; b.setAttribute("aria-hidden", "true"); return b; };
-  if (!a || !a.logo || failedLogos.has(a.logo)) return badge();
+  const name = airlineName(p);
+  const file = (a && a.logo) || (p.military ? MILITARY_LOGO : name === "Private or unlisted" ? PRIVATE_LOGO : null);
+  if (!file || failedLogos.has(file)) return badge();
   const img = new Image();
   img.className = "logo";
-  img.alt = a.name + " logo";
-  img.src = LOGO_FOLDER + a.logo;
-  img.onerror = () => { failedLogos.add(a.logo); img.replaceWith(badge()); };
+  img.alt = name + " logo";
+  img.src = LOGO_FOLDER + file;
+  img.onerror = () => { failedLogos.add(file); img.replaceWith(badge()); };
   return img;
 }
 
